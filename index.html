@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Türchen 24</title>
+<meta name="theme-color" content="#1c1020">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#1c1020; --plum:#2c1832; --gold:#f2c46d; --cream:#f6ead2; --berry:#b8324a; --muted:#bfa9b8;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(120% 90% at 50% 0%,var(--plum),var(--night) 70%);
+  color:var(--cream);font-family:var(--sans);line-height:1.5;overflow-x:hidden;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+main{min-height:100%;display:grid;place-items:center;padding:24px 20px;position:relative}
+.scene{width:100%;max-width:420px;text-align:center;position:relative}
+h1{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(2rem,9vw,2.8rem);line-height:1.1}
+.hint{color:var(--muted);margin-top:10px;font-size:.95rem}
+
+/* Tür */
+.doorwrap{perspective:1100px;margin:34px auto 0;width:min(72vw,270px);aspect-ratio:3/4;position:relative}
+.light{position:absolute;inset:0;border-radius:6px;
+  background:radial-gradient(circle at 50% 55%,#fff6d6 0%,var(--gold) 38%,#c9782f 100%);
+  box-shadow:0 0 0 0 rgba(242,196,109,.0);transition:box-shadow 1.2s ease}
+.opened .light{box-shadow:0 0 90px 30px rgba(242,196,109,.55)}
+.door{position:absolute;inset:0;border:0;border-radius:6px;cursor:pointer;color:var(--cream);
+  background:linear-gradient(155deg,#a42d45,#7c1c33);
+  box-shadow:inset 0 0 0 6px rgba(246,234,210,.18),inset 0 0 0 7px rgba(0,0,0,.2),0 18px 40px rgba(0,0,0,.45);
+  transform-origin:left center;transition:transform 1.4s cubic-bezier(.5,.05,.2,1);
+  font-family:var(--serif);font-size:clamp(5rem,26vw,7.5rem);font-weight:600;
+  display:grid;place-items:center;-webkit-tap-highlight-color:transparent;
+  animation:wiggle 2.8s ease-in-out infinite;
+}
+.door::after{content:"";position:absolute;right:16px;top:52%;width:12px;height:12px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 8px rgba(242,196,109,.9)}
+.door:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
+.opened .door{transform:rotateY(-118deg);animation:none}
+@keyframes wiggle{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-1.6deg)}92%{transform:rotate(1.6deg)}95%{transform:rotate(-1deg)}}
+
+/* Quiz */
+.intro{display:none}
+.show-door .intro{display:block}
+.show-door .quiz,.show-voucher .quiz{display:none}
+.qtitle{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(1.7rem,7.5vw,2.2rem);line-height:1.15;margin:22px 0 20px}
+.quiz .opts{text-align:left}
+.quiz .opts button.run{position:relative;z-index:6;transition:transform .22s cubic-bezier(.3,1.4,.5,1),background .2s}
+.hr{width:100%;accent-color:var(--gold);height:34px;margin:6px 0 4px}
+.hcap{min-height:3em;font-size:1.05rem;margin-bottom:12px}
+.yn{gap:14px}.yn .go{margin-top:0;transition:font-size .2s,padding .2s}
+.yn .no{transition:transform .25s;text-align:center}
+.bar{height:12px;border-radius:99px;background:rgba(246,234,210,.15);overflow:hidden;margin-top:26px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .8s ease}
+.pc{font-family:var(--serif);font-size:3.2rem;font-weight:600;margin-top:14px}
+.tease{min-height:1.7em;margin-top:16px;color:var(--gold);font-family:var(--serif);font-style:italic;font-size:1.3rem}
+.pasta{font-size:clamp(4rem,22vw,5.5rem);background:none;border:0;cursor:pointer;margin-top:18px;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+.pasta:active{transform:scale(.9) rotate(-4deg)}
+.pasta:focus-visible{outline:3px solid var(--gold);outline-offset:6px;border-radius:16px}
+.cal{background:rgba(246,234,210,.07);border:1.5px solid rgba(246,234,210,.2);border-radius:14px;padding:14px}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calhead span{font-family:var(--serif);font-style:italic;font-size:1.4rem}
+.calhead button{background:none;border:0;color:var(--cream);font-size:1.6rem;width:44px;height:44px;cursor:pointer;border-radius:10px}
+.calhead button:disabled{opacity:.25;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid .dow{font-size:.78rem;color:var(--muted);padding:4px 0}
+.grid button{height:40px;border:0;border-radius:10px;background:none;color:var(--cream);font:inherit;cursor:pointer}
+.grid button:not(:disabled):hover,.times button:hover{background:rgba(246,234,210,.13)}
+.grid button:disabled{opacity:.25;cursor:default}
+.times{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+.times button{font:inherit;color:var(--cream);background:none;border:1.5px solid rgba(246,234,210,.28);border-radius:99px;padding:8px 16px;cursor:pointer}
+.grid button[aria-pressed="true"],.times button[aria-pressed="true"]{background:var(--gold);color:#2b1a22;font-weight:500;border-color:var(--gold)}
+.grid button:focus-visible,.times button:focus-visible,.calhead button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.picked{display:block;margin-top:10px;min-height:1.4em;color:var(--gold);font-size:.95rem}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.bar i{transition:none}}
+
+/* Gutschein */
+.reveal{display:none}
+.show-voucher .intro{display:none}
+.show-voucher .reveal{display:block;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
+.ticket{
+  background:var(--cream);color:#33202a;border-radius:14px;padding:30px 24px 26px;text-align:left;position:relative;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+  -webkit-mask:radial-gradient(circle 12px at 0 62%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 62%,#0000 98%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 12px at 0 62%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 62%,#0000 98%,#000) right/51% 100% no-repeat;
+}
+.ticket h2{font-family:var(--serif);font-style:italic;font-weight:600;font-size:2.1rem;line-height:1.1;color:var(--berry)}
+.ticket .what{margin-top:8px;font-size:1.05rem}
+.ticket .where{font-family:var(--serif);font-size:1.7rem;font-weight:600;margin-top:2px}
+.perf{border-top:2px dashed rgba(51,32,42,.28);margin:22px -24px 18px}
+.note{font-family:var(--serif);font-style:italic;font-size:1.3rem;line-height:1.35;margin-bottom:10px}
+.sign{font-family:var(--serif);font-style:italic;font-size:1.25rem;color:var(--berry);margin-top:14px}
+.ticket small{display:block;color:#6e5560;font-size:.9rem}
+.map{color:var(--berry);font-weight:500}
+
+.ask{margin-top:26px}
+.ask p{font-family:var(--serif);font-style:italic;font-size:1.45rem;margin-bottom:12px}
+.opts{display:grid;gap:10px}
+.opts button{
+  font:inherit;color:var(--cream);background:rgba(246,234,210,.07);border:1.5px solid rgba(246,234,210,.28);
+  border-radius:12px;padding:14px 16px;text-align:left;cursor:pointer;transition:transform .15s,background .2s,border-color .2s;
+}
+.opts button:hover{background:rgba(246,234,210,.13)}
+.opts button:active{transform:scale(.98)}
+.opts button[aria-pressed="true"]{background:var(--gold);color:#2b1a22;border-color:var(--gold);font-weight:500}
+.opts button:focus-visible,.go:focus-visible,.send:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.go{
+  margin-top:18px;width:100%;font:inherit;font-weight:500;font-size:1.05rem;border:0;border-radius:12px;padding:15px;
+  background:var(--berry);color:#fff;cursor:pointer;transition:opacity .2s,transform .15s;
+}
+.go:disabled{opacity:.35;cursor:not-allowed}
+.go:not(:disabled):active{transform:scale(.98)}
+
+.done{display:none;margin-top:26px}
+.confirmed .ask{display:none}
+.confirmed .done{display:block;animation:rise .8s both}
+.done h3{font-family:var(--serif);font-style:italic;font-size:2rem;line-height:1.15}
+.done p{margin-top:8px;color:var(--muted)}
+.send{
+  display:inline-block;margin-top:18px;background:var(--gold);color:#2b1a22;text-decoration:none;
+  font-weight:500;border-radius:12px;padding:14px 20px;
+}
+@media (prefers-reduced-motion:reduce){
+  .door{animation:none}.door,.light{transition-duration:.01s}
+  .show-voucher .reveal,.confirmed .done{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main id="app">
+  <div class="scene">
+
+    <section class="quiz" id="quiz">
+      <div class="q" id="p1">
+        <h1>Erst ein kleines Quiz</h1>
+        <p class="hint">Frage 1 von 4, bevor das Türchen aufgeht.</p>
+        <h2 class="qtitle">Wer hat den coolsten Adventskalender gebaut?</h2>
+        <div class="opts">
+          <button type="button" id="right"></button>
+          <button type="button" id="run" class="run">Ich selbst</button>
+          <button type="button" id="santa">Der Weihnachtsmann</button>
+        </div>
+      </div>
+      <div class="q" id="p2" hidden>
+        <p class="hint">Frage 2 von 4</p>
+        <h2 class="qtitle">Wie hungrig bist du gerade?</h2>
+        <input class="hr" id="hunger" type="range" min="0" max="100" value="30" aria-label="Hunger">
+        <p class="hcap" id="hcap"></p>
+        <button class="go" id="hnext" type="button">Weiter</button>
+      </div>
+      <div class="q" id="p5" hidden>
+        <p class="hint">Frage 3 von 4</p>
+        <h2 class="qtitle">Worauf hast du schon so lange Lust?</h2>
+        <div class="opts">
+          <button type="button" id="truffle">Trüffelpasta mit Steak</button>
+          <button type="button" class="wrong">Ein Glas Wasser</button>
+          <button type="button" class="wrong">Drei Reiswaffeln</button>
+        </div>
+      </div>
+      <div class="q" id="p6" hidden>
+        <h2 class="qtitle">Der Kellner fragt: Wie viel Trüffel?</h2>
+        <button class="pasta" id="pasta" type="button" aria-label="Trüffel hobeln">🍝🥩</button>
+        <p class="hint">Tipp auf den Teller, bis es reicht.</p>
+      </div>
+      <div class="q" id="p3" hidden>
+        <p class="hint">Frage 4 von 4</p>
+        <h2 class="qtitle">Bist du bereit für dein Geschenk?</h2>
+        <div class="opts yn">
+          <button class="go" id="yes" type="button">Ja, los!</button>
+          <button class="no" id="no" type="button">Nein</button>
+        </div>
+      </div>
+      <div class="q" id="p4" hidden>
+        <h2 class="qtitle">Dein Geschenk wird geladen</h2>
+        <p class="pc" id="lpc">0%</p>
+        <div class="bar"><i id="bar"></i></div>
+        <p class="hint" id="lst">Einen Moment bitte …</p>
+      </div>
+      <p class="tease" id="tease" aria-live="polite"></p>
+    </section>
+
+    <section class="intro">
+      <h1>Das letzte Türchen</h1>
+      <p class="hint">Tipp einfach drauf.</p>
+      <div class="doorwrap" id="doorwrap">
+        <div class="light"></div>
+        <button class="door" id="door" aria-label="Türchen 24 öffnen">24</button>
+      </div>
+    </section>
+
+    <section class="reveal" aria-live="polite">
+      <div class="ticket">
+        <h2>Gutschein für einen Abend zu zweit</h2>
+        <p class="what">Ich entführe dich zum Essen ins</p>
+        <p class="where">New 42 in Mannheim</p>
+        <div class="perf"></div>
+        <p class="note">Frohe Weihnachten, ich liebe dich, mein Schatz! Ich hoffe, du freust dich. 🤍</p>
+        <small style="margin-top:12px">Kleingedrucktes: Der Nachtisch wird geteilt. Ein Kuss zur Begrüßung ist inklusive.</small>
+        <p class="sign">Dein <span id="sig"></span> 🎄</p>
+        <small style="margin-top:10px"><a class="map" href="https://www.google.com/maps/search/?api=1&query=New+42+Mannheim" target="_blank" rel="noopener">Restaurant auf der Karte ansehen</a></small>
+      </div>
+
+      <div class="ask" id="ask">
+        <p>Wann wollen wir los?</p>
+        <div class="cal">
+          <div class="calhead">
+            <button type="button" id="prev" aria-label="Voriger Monat">‹</button>
+            <span id="mon"></span>
+            <button type="button" id="next" aria-label="Nächster Monat">›</button>
+          </div>
+          <div class="grid" id="grid"></div>
+          <div class="times" id="times"></div>
+          <span class="picked" id="picked" aria-live="polite"></span>
+        </div>
+        <button class="go" id="go" type="button" disabled>Gutschein einlösen</button>
+      </div>
+
+      <div class="done" id="done">
+        <h3>Abgemacht!</h3>
+        <p>Schick mir kurz deine Antwort, dann suche ich uns einen Tisch.</p>
+        <a class="send" id="send" href="#" target="_blank" rel="noopener">Antwort schicken</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+// Hier kannst du die Texte anpassen
+const ABSENDER = "Christoph";
+const NACHRICHT = (wahl) => "Ja, sehr gern! Ich löse den Gutschein fürs New 42 ein. Mein Wunschtermin: " + wahl + " 🍝🎄";
+
+const app = document.getElementById('app');
+const door = document.getElementById('door');
+const wrap = document.getElementById('doorwrap');
+const opts = [...document.querySelectorAll('#opts button')];
+const go = document.getElementById('go');
+const send = document.getElementById('send');
+let choice = "";
+
+/* Schnee und Konfetti auf einer Canvas */
+const cv = document.getElementById('fx'), cx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, dpr, flakes = [], bits = [];
+function size(){
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+addEventListener('resize', size); size();
+const count = reduce ? 0 : Math.round(Math.min(90, W / 6));
+for (let i = 0; i < count; i++) flakes.push({
+  x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6,
+  v: .3 + Math.random() * .9, s: Math.random() * Math.PI * 2
+});
+const colors = ['#f2c46d', '#b8324a', '#f6ead2', '#7fb69e', '#e88fa0'];
+function burst(x, y, cols = colors, n = 90){
+  if (reduce) return;
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 7;
+    bits.push({x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 4, w: 5 + Math.random() * 5,
+      h: 3 + Math.random() * 4, rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
+      c: cols[i % cols.length], life: 1});
+  }
+}
+function frame(){
+  cx.clearRect(0, 0, W, H);
+  cx.fillStyle = 'rgba(255,255,255,.8)';
+  for (const f of flakes){
+    f.y += f.v; f.s += .02; f.x += Math.sin(f.s) * .4;
+    if (f.y > H + 5){ f.y = -5; f.x = Math.random() * W; }
+    cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+  }
+  for (const b of bits){
+    b.vy += .22; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.life -= .008;
+    cx.save(); cx.globalAlpha = Math.max(b.life, 0); cx.translate(b.x, b.y); cx.rotate(b.rot);
+    cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cx.restore();
+  }
+  bits = bits.filter(b => b.life > 0 && b.y < H + 20);
+  requestAnimationFrame(frame);
+}
+frame();
+
+/* Quiz */
+const tease = document.getElementById('tease');
+const panels = [...document.querySelectorAll('.q')];
+const right = document.getElementById('right'), run = document.getElementById('run'), santa = document.getElementById('santa');
+right.textContent = ABSENDER;
+document.getElementById('sig').textContent = ABSENDER;
+function panel(id){ panels.forEach(p => p.hidden = p.id !== id); tease.textContent = ""; }
+function toDoor(){ app.classList.add('show-door'); scrollTo(0, 0); }
+
+santa.addEventListener('click', () => {
+  santa.classList.remove('shake'); void santa.offsetWidth; santa.classList.add('shake');
+  tease.textContent = "Der liefert nur, gebaut hat er nichts.";
+});
+right.addEventListener('click', () => {
+  right.setAttribute('aria-pressed', 'true');
+  [right, santa].forEach(b => b.disabled = true);
+  tease.textContent = "Richtig. Bescheidenheit ist meine Stärke.";
+  const r = right.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top);
+  setTimeout(() => panel('p2'), 1700);
+});
+
+/* Der Knopf, der nicht angeklickt werden will */
+let tx = 0, ty = 0, jumps = 0;
+const sprueche = [
+  "Der Knopf ist leider nicht für dich gedacht, aber dein Kalender war auch wunderschön. 🤍",
+  "Der Knopf ist schüchtern. Dein Kalender war trotzdem wunderschön.",
+  "Nicht klickbar, aber sehr verdient: Danke für deinen Kalender. 🎄",
+  "Auch mit Knopf-Flucht: Dein Kalender war wunderschön."
+];
+let lastJump = 0;
+function dodge(e){
+  if (e && e.cancelable) e.preventDefault();
+  const now = Date.now();
+  if (now - lastJump < 600) return;
+  lastJump = now;
+  const r = run.getBoundingClientRect();
+  const bx = r.left - tx, by = r.top - ty;
+  const nx = 12 + Math.random() * Math.max(innerWidth - r.width - 24, 1);
+  const ny = 12 + Math.random() * Math.max(innerHeight - r.height - 24, 1);
+  tx = nx - bx; ty = ny - by;
+  run.style.transform = "translate(" + tx + "px," + ty + "px)";
+  tease.textContent = sprueche[jumps++ % sprueche.length];
+}
+["pointerdown", "touchstart", "click"].forEach(ev => run.addEventListener(ev, dodge, {passive: false}));
+run.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') dodge(e); });
+
+/* Hunger-Regler */
+const hunger = document.getElementById('hunger'), hcap = document.getElementById('hcap');
+const hs = ["Ein Keks reicht mir.", "Ein kleiner Snack wäre schön.", "Ich könnte was essen.", "Ich habe richtig Hunger.", "Ich esse gleich den Tisch mit.", "Ich könnte einen ganzen Ochsen verputzen."];
+function hupdate(){ hcap.textContent = hs[Math.min(hs.length - 1, Math.floor(hunger.value / 100 * hs.length))]; }
+hunger.addEventListener('input', hupdate); hupdate();
+document.getElementById('hnext').addEventListener('click', () => {
+  tease.textContent = hunger.value > 60 ? "Perfekt, das passt zum Geschenk." : "Das ändern wir noch.";
+  setTimeout(() => panel('p5'), 1300);
+});
+
+/* Trüffelpasta mit Steak */
+const truffle = document.getElementById('truffle');
+document.querySelectorAll('.wrong').forEach((b, i) => b.addEventListener('click', () => {
+  b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  tease.textContent = ["Davon wirst du nicht mal satt.", "Das glaube ich dir nicht."][i % 2];
+}));
+truffle.addEventListener('click', () => {
+  truffle.setAttribute('aria-pressed', 'true');
+  document.querySelectorAll('#p5 button').forEach(b => b.disabled = true);
+  tease.textContent = "Das wusste ich. Jetzt wird gehobelt.";
+  setTimeout(() => panel('p6'), 1500);
+});
+const pasta = document.getElementById('pasta');
+const trueffel = ["Ein bisschen.", "Mehr!", "Noch mehr!", "Das ist schon viel …", "Der Kellner schwitzt.", "Genug! Mehr Trüffel als Pasta."];
+const erde = ['#6b4a35', '#f6ead2', '#3d2a1f', '#f2c46d'];
+let hobel = 0;
+pasta.addEventListener('click', () => {
+  if (hobel >= trueffel.length) return;
+  tease.textContent = trueffel[hobel++];
+  const r = pasta.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 3, erde, hobel === trueffel.length ? 80 : 22);
+  if (hobel === trueffel.length) setTimeout(() => panel('p3'), 1800);
+});
+
+/* Bereit? Das Nein wird immer kleiner */
+const yes = document.getElementById('yes'), no = document.getElementById('no');
+const neins = ["Falsche Antwort.", "Das war ein Versehen, oder?", "Der Knopf wird schon kleiner.", "Ich merke mir das.", "Letzte Chance.", "Okay, Nein wurde entfernt."];
+let nos = 0;
+no.addEventListener('click', () => {
+  nos++;
+  tease.textContent = neins[Math.min(nos - 1, neins.length - 1)];
+  no.style.transform = "scale(" + Math.max(.25, 1 - nos * .16) + ")";
+  yes.style.fontSize = (1.05 + nos * .2) + "rem";
+  yes.style.padding = (15 + nos * 6) + "px";
+  if (nos >= neins.length) no.hidden = true;
+});
+yes.addEventListener('click', laden);
+
+/* Ladebalken, der bei 99 Prozent hängt */
+function laden(){
+  panel('p4');
+  const bar = document.getElementById('bar'), st = document.getElementById('lst'), pc = document.getElementById('lpc');
+  const steps = [[18, "Schnee wird gezählt …"], [41, "Kekse werden probiert …"], [67, "Der Weihnachtsmann wird angerufen …"], [88, "Schleife wird gebunden …"], [99, "Fast fertig …"]];
+  let i = 0;
+  (function next(){
+    if (i < steps.length){
+      const [p, t] = steps[i++];
+      bar.style.width = p + "%"; pc.textContent = p + "%"; st.textContent = t;
+      setTimeout(next, 900);
+    } else if (i === steps.length){
+      i++; st.textContent = "Hängt bei 99 Prozent. Bitte einmal kräftig pusten.";
+      setTimeout(next, 2400);
+    } else {
+      bar.style.width = "100%"; pc.textContent = "100%"; st.textContent = "Geschafft!";
+      burst(W / 2, H / 2);
+      setTimeout(toDoor, 1200);
+    }
+  })();
+}
+
+/* Türchen öffnen */
+door.addEventListener('click', () => {
+  if (wrap.classList.contains('opened')) return;
+  wrap.classList.add('opened');
+  const r = wrap.getBoundingClientRect();
+  setTimeout(() => burst(r.left + r.width / 2, r.top + r.height / 2), 500);
+  setTimeout(() => { app.classList.remove('show-door'); app.classList.add('show-voucher'); scrollTo(0, 0); }, reduce ? 100 : 1900);
+});
+
+/* Kalender: frühester Tag, Monate und Uhrzeiten kannst du hier anpassen */
+const FRUEHESTENS = new Date(2026, 11, 26), ERSTER = new Date(2026, 11, 1), LETZTER = new Date(2027, 2, 1);
+const ZEITEN = ["12:00", "18:00", "19:30"];
+const grid = document.getElementById('grid'), mon = document.getElementById('mon'), picked = document.getElementById('picked');
+const prev = document.getElementById('prev'), next = document.getElementById('next'), timesEl = document.getElementById('times');
+let view = new Date(ERSTER), date = null, time = "";
+
+function render(){
+  grid.innerHTML = "";
+  mon.textContent = view.toLocaleDateString('de-DE', {month: 'long', year: 'numeric'});
+  ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].forEach(d => {
+    const s = document.createElement('span'); s.className = 'dow'; s.textContent = d; grid.appendChild(s);
+  });
+  const lead = (new Date(view.getFullYear(), view.getMonth(), 1).getDay() + 6) % 7;
+  for (let i = 0; i < lead; i++) grid.appendChild(document.createElement('span'));
+  const n = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+  for (let d = 1; d <= n; d++){
+    const day = new Date(view.getFullYear(), view.getMonth(), d);
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = d; b.disabled = day < FRUEHESTENS;
+    b.setAttribute('aria-pressed', date && +day === +date ? 'true' : 'false');
+    b.addEventListener('click', () => { date = day; render(); update(); });
+    grid.appendChild(b);
+  }
+  prev.disabled = view <= ERSTER;
+  next.disabled = view >= LETZTER;
+}
+function update(){
+  [...timesEl.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.t === time ? 'true' : 'false'));
+  if (date && time){
+    choice = date.toLocaleDateString('de-DE', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + " um " + time + " Uhr";
+    picked.textContent = choice; go.disabled = false;
+  } else {
+    choice = ""; go.disabled = true;
+    picked.textContent = date ? "Jetzt noch eine Uhrzeit wählen." : "Such dir einen Tag aus.";
+  }
+}
+ZEITEN.forEach(t => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = t + " Uhr"; b.dataset.t = t; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => { time = t; update(); });
+  timesEl.appendChild(b);
+});
+prev.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); });
+next.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); });
+render(); update();
+
+go.addEventListener('click', () => {
+  if (!choice) return;
+  app.classList.add('confirmed');
+  send.href = "https://wa.me/?text=" + encodeURIComponent(NACHRICHT(choice));
+  burst(W / 2, H * .45); setTimeout(() => burst(W * .25, H * .55), 250); setTimeout(() => burst(W * .75, H * .55), 450);
+  setTimeout(() => document.getElementById('done').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'}), 100);
+});
+</script>
+</body>
+</html>
